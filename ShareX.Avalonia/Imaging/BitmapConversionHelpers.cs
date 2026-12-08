@@ -110,6 +110,8 @@ namespace ShareX.AvaloniaUI.Imaging
                             }
                         }
                     }
+                    if (locked.AlphaFormat == Avalonia.Platform.AlphaFormat.Opaque)
+                        SetOpaqueAlpha(skBitmap);
                     return skBitmap;
                 }
             }
@@ -121,7 +123,25 @@ namespace ShareX.AvaloniaUI.Imaging
                 var skBitmap = new SKBitmap(info);
                 var pixels = skBitmap.GetPixels(out IntPtr length);
                 avaloniaBitmap.CopyPixels(new PixelRect(0, 0, pixelSize.Width, pixelSize.Height), pixels, (int)length, info.RowBytes);
+                if (avaloniaBitmap.AlphaFormat == Avalonia.Platform.AlphaFormat.Opaque)
+                    SetOpaqueAlpha(skBitmap);
                 return skBitmap;
+            }
+        }
+
+        /// <summary>
+        /// Sets every alpha byte of a Bgra8888 bitmap to 255.
+        /// Opaque sources leave the fourth byte undefined (e.g. a 24 bpp clipboard DIB is padded with 0),
+        /// and copying it into a premultiplied target would make those pixels transparent.
+        /// </summary>
+        private static unsafe void SetOpaqueAlpha(SKBitmap skBitmap)
+        {
+            byte* pixels = (byte*)skBitmap.GetPixels();
+            int rowBytes = skBitmap.RowBytes;
+            for (int y = 0; y < skBitmap.Height; y++)
+            {
+                byte* row = pixels + (long)y * rowBytes;
+                for (int x = 0; x < skBitmap.Width; x++) row[x * 4 + 3] = 255;
             }
         }
 
