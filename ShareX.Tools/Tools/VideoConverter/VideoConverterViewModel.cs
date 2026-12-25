@@ -264,8 +264,7 @@ public sealed partial class VideoConverterViewModel : ViewModelBase, IDisposable
                 return string.Empty;
             }
 
-            string path = Path.Combine(OutputFolderPath, OutputFileName);
-            return Path.HasExtension(OutputFileName) ? path : Path.ChangeExtension(path, GetFileExtension());
+            return VideoConverterOutputPath.Get(OutputFolderPath, OutputFileName, GetFileExtension());
         }
     }
 

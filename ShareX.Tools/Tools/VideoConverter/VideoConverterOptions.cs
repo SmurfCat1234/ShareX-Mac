@@ -44,13 +44,7 @@ namespace ShareX.Tools
 
                 if (!string.IsNullOrEmpty(OutputFolderPath) && !string.IsNullOrEmpty(OutputFileName))
                 {
-                    path = Path.Combine(OutputFolderPath, OutputFileName);
-
-                    if (!Path.HasExtension(OutputFileName))
-                    {
-                        string extension = GetFileExtension();
-                        path = Path.ChangeExtension(path, extension);
-                    }
+                    path = VideoConverterOutputPath.Get(OutputFolderPath, OutputFileName, GetFileExtension());
                 }
 
                 return path;
